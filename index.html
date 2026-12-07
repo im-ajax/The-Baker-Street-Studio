@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta http-equiv="Content-Security-Policy"
-    content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://i.ytimg.com; frame-src https://www.youtube-nocookie.com; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+    content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://i.ytimg.com; frame-src https://www.youtube-nocookie.com https://player.vimeo.com https://drive.google.com; media-src 'self' https: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
   <title>Baker Street Studios &amp; IT | Video, Design, Strategy and IT</title>
   <meta name="description"
     content="Baker Street Studios & IT: video production and editing, graphic design, AI-powered creative work, strategy, copywriting, SEO and IT services under one roof.">
@@ -516,7 +516,15 @@
     .motion .play-btn { animation: pulseGlow 2.4s ease-out infinite; }
     .play-btn svg { width: 1.8rem; height: 1.8rem; margin-left: .2rem; }
     .motion .poster:hover .play-btn { transform: scale(1.08); }
-    .player .loader { position: absolute; inset: 0; display: grid; place-items: center; z-index: 1; color: var(--brass); }
+    .player .loader { position: absolute; inset: 0; display: grid; place-items: center; z-index: 1; color: var(--brass); pointer-events: none; }
+    .player video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
+    .poster-blank { position: absolute; inset: 0; display: grid; place-items: center; padding: 1rem; font-family: var(--font-display); font-style: italic; font-size: 1.6rem; color: var(--gold-hi); background: radial-gradient(circle at 50% 40%, rgba(112, 75, 53, .55), var(--charcoal)); }
+    .player-msg { position: absolute; inset: 0; display: grid; place-items: center; padding: 1.25rem; overflow: hidden; background: var(--black); }
+    .player-msg .msg-bg { position: absolute; inset: -10%; width: 120%; height: 120%; object-fit: cover; filter: blur(14px) brightness(.35) saturate(.8); }
+    .msg-inner { position: relative; display: grid; justify-items: center; gap: .8rem; max-width: 30rem; text-align: center; }
+    .msg-title { font-family: var(--font-display); font-size: clamp(1.4rem, 3vw, 1.9rem); font-weight: 600; }
+    .msg-text { color: color-mix(in oklab, var(--ivory) 80%, transparent); font-size: .95rem; }
+    @media (max-width: 479px) { .msg-text { font-size: .82rem; } .msg-inner { gap: .5rem; } }
 
     .feature-info { display: grid; gap: .9rem; }
     .tag-chip { justify-self: start; display: inline-flex; align-items: center; gap: .45rem; padding: .3rem .75rem; border-radius: 999px; font-size: .8rem; font-weight: 700; color: var(--gold-hi); background: var(--walnut-40); border: 1px solid rgba(201, 149, 98, .55); box-shadow: 0 0 18px -6px var(--gold-glow); }
@@ -550,8 +558,11 @@
     .seg button[aria-pressed="true"] { color: #1A0F07; }
     .seg .count { font-weight: 500; opacity: .7; margin-left: .25rem; }
 
-    .work-grid { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); }
-    @media (max-width: 479px) { .work-grid { grid-template-columns: 1fr; } }
+    .work-grid { --n: 1; --gap: 1.25rem; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--gap); }
+    .work-grid > * { width: calc((100% - (var(--n) - 1) * var(--gap)) / var(--n)); }
+    @media (min-width: 480px) { .work-grid { --n: 2; } }
+    @media (min-width: 900px) { .work-grid { --n: 3; } }
+    @media (min-width: 1200px) { .work-grid { --n: 5; --gap: 1rem; } }
     .work-card {
       position: relative; text-align: left; border-radius: 1rem; overflow: hidden; background: var(--box);
       border: 1px solid var(--line); display: flex; flex-direction: column;
@@ -572,6 +583,7 @@
     .work-meta { padding: .85rem 1rem 1rem; display: grid; gap: .15rem; }
     .work-meta .tag { font-size: .78rem; font-weight: 700; color: var(--brass); }
     .work-meta .client { font-family: var(--font-display); font-size: 1.3rem; font-weight: 600; line-height: 1.15; }
+    .work-grid > p { width: 100%; }
     .fallback { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: .85rem; padding: 1rem; text-align: center; }
 
     /* =====================================================================
@@ -630,11 +642,25 @@
     .field { display: grid; gap: .4rem; }
     .field label { font-size: .88rem; font-weight: 600; }
     .field .hint { font-size: .8rem; color: var(--muted); }
-    .field :is(.input, .select, .textarea) { background-color: rgba(11, 12, 14, .6); border-color: rgba(242, 238, 231, .14); transition: border-color var(--dur-fast), box-shadow var(--dur-med) var(--ease-out); }
+    .field :is(.input, .select, .textarea) { background-color: #0F1013; border-color: rgba(242, 238, 231, .14); transition: border-color var(--dur-fast), box-shadow var(--dur-med) var(--ease-out); }
     .field :is(.input, .select, .textarea):focus { border-color: var(--brass); box-shadow: 0 0 0 3px rgba(201, 149, 98, .22), 0 0 24px -8px var(--gold-glow); outline: none; }
     .field.invalid :is(.input, .textarea) { border-color: var(--color-error); }
+    /* The open list of the service dropdown (browsers with customisable selects) */
+    .field .select::picker(select) {
+      background-color: #15171B; color: var(--ivory); padding: .4rem;
+      border: 1px solid rgba(201, 149, 98, .55); border-radius: .85rem;
+      box-shadow: 0 24px 60px -18px rgba(0, 0, 0, .85), 0 0 30px -12px var(--gold-glow);
+      max-height: min(22rem, 60dvh);
+    }
+    .field .select option { padding: .6rem .8rem; border-radius: .55rem; font-size: .95rem; background-color: transparent; color: var(--ivory); }
+    .field .select option:hover, .field .select option:focus-visible { background-color: rgba(201, 149, 98, .16); outline: none; }
+    .field .select option:checked { background-color: rgba(112, 75, 53, .55); color: var(--gold-hi); font-weight: 600; }
+    .field .select option::checkmark { color: var(--brass); }
+    /* Browsers that use their own list still get readable, solid options */
+    .field select option { background-color: #15171B; color: #F2EEE7; }
     .motion .field.shake { animation: shake .4s var(--ease-out); }
     @keyframes shake { 0%, 100% { transform: none; } 20% { transform: translateX(-6px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
+    @media (max-width: 479px) { .form-actions .btn { width: 100%; } }
     .form-status { font-size: .9rem; padding: .8rem .95rem; border-radius: var(--radius-field); }
     .motion .form-status:not([hidden]) { animation: statusIn .4s var(--ease-out); }
     @keyframes statusIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
@@ -982,7 +1008,7 @@
                 <span class="hint" id="brief-hint"><span id="brief-count">0</span> / 1200 characters, at least 15</span>
               </div>
               <div id="inquiry-status" class="form-status" role="status" hidden></div>
-              <div class="flex flex-wrap gap-2 pt-1">
+              <div class="form-actions flex flex-wrap gap-2 pt-1">
                 <button type="submit" class="btn btn-primary" data-send="whatsapp">Send on WhatsApp</button>
                 <button type="submit" class="btn btn-line" data-send="email">Send by email</button>
               </div>
@@ -1163,12 +1189,30 @@
         Podcast: 'Podcast editing with clean audio and pacing that keeps the conversation moving.'
       };
 
+      /* ------------------------------------------------------------------
+         YOUR VIDEOS
+         Give each video one or more sources. The player tries them in this
+         order and moves to the next one by itself if a source can't play:
+
+           file    An MP4 uploaded with the site, e.g. 'videos/julker-nahin-reel.mp4'.
+                   Most reliable: plays everywhere, even from your own computer.
+           drive   A Google Drive file ID. Share the file as "Anyone with the link".
+                   (From .../file/d/THIS_PART/view)
+           vimeo   A Vimeo video ID. For unlisted Vimeo videos add the hash:
+                   { id: '123456789', hash: 'abc123def4' }
+           youtube A YouTube video ID. The video must be Public or Unlisted.
+                   Private YouTube videos can never be played on other websites.
+
+         title     The name shown on the card and above the player.
+         poster    Optional thumbnail image, e.g. 'videos/reel.jpg'.
+                   Without one, the YouTube thumbnail is used.
+         ------------------------------------------------------------------ */
       const WORKS = [
-        { id: '9OuZqs74VDA', client: 'Julker Nahin', tag: 'Reels' },
-        { id: 'mScnJ4T1WyA', client: 'Joy', tag: 'Hybrid' },
-        { id: 'S5yk9GVvi6s', client: 'Subhashish', tag: 'Documentary' },
-        { id: 'OZ0WJHcLAcA', client: 'Subhashish', tag: 'SaaS' },
-        { id: 'JnYnJvM8e0M', client: 'Subhashish', tag: 'Podcast' }
+        { title: 'Short-form reel', tag: 'Reels', youtube: '9OuZqs74VDA' /* , file: 'videos/reel.mp4' */ },
+        { title: 'Hybrid edit', tag: 'Hybrid', youtube: 'mScnJ4T1WyA' },
+        { title: 'Documentary story', tag: 'Documentary', youtube: 'S5yk9GVvi6s' },
+        { title: 'SaaS product video', tag: 'SaaS', youtube: 'OZ0WJHcLAcA' },
+        { title: 'Podcast episode', tag: 'Podcast', youtube: 'JnYnJvM8e0M' }
       ];
 
       const WHY = [
@@ -1724,58 +1768,203 @@
          WORK SHOWCASE
          ================================================================== */
       (() => {
-        const works = WORKS.filter((w) => YOUTUBE_ID_RE.test(w.id) && FORMATS[w.tag]);
         const player = $('#player');
         const info = $('#feature-info');
         const grid = $('#work-grid');
         const filterBar = $('#work-filters');
-        const thumb = (id, size = 'hqdefault') => `https://i.ytimg.com/vi/${encodeURIComponent(id)}/${size}.jpg`;
+        const OPENED_AS_FILE = location.protocol === 'file:';
+        const DRIVE_ID_RE = /^[\w-]{10,}$/;
+        const VIMEO_ID_RE = /^\d{5,}$/;
+        const VIMEO_HASH_RE = /^[0-9a-f]{6,}$/i;
+        const ytThumb = (id, size = 'hqdefault') => `https://i.ytimg.com/vi/${encodeURIComponent(id)}/${size}.jpg`;
         const watchUrl = (id) => `https://www.youtube.com/watch?v=${encodeURIComponent(id)}`;
+
+        /** A relative path or an http(s) URL for a file the site hosts; anything else is refused. */
+        const safeMediaUrl = (raw) => {
+          if (typeof raw !== 'string' || !raw.trim()) return '';
+          try {
+            const url = new URL(raw.trim(), document.baseURI);
+            return ['http:', 'https:', 'file:'].includes(url.protocol) ? url.href : '';
+          } catch {
+            return '';
+          }
+        };
+
+        /** Every playable source for a video, best first. */
+        const sourcesOf = (w) => {
+          const list = [];
+          const file = safeMediaUrl(w.file);
+          if (file) list.push({ type: 'file', src: file });
+          if (DRIVE_ID_RE.test(w.drive || '')) list.push({ type: 'drive', id: w.drive });
+          const vimeo = typeof w.vimeo === 'object' && w.vimeo ? w.vimeo : { id: w.vimeo };
+          if (VIMEO_ID_RE.test(String(vimeo.id || ''))) list.push({ type: 'vimeo', id: String(vimeo.id), hash: VIMEO_HASH_RE.test(vimeo.hash || '') ? vimeo.hash : '' });
+          if (YOUTUBE_ID_RE.test(w.youtube || '')) list.push({ type: 'youtube', id: w.youtube });
+          return list;
+        };
+        const posterOf = (w, size) => safeMediaUrl(w.poster) || (YOUTUBE_ID_RE.test(w.youtube || '') ? ytThumb(w.youtube, size) : '');
+
+        const works = WORKS.filter((w) => FORMATS[w.tag] && sourcesOf(w).length)
+          .map((w) => ({ ...w, title: clean(w.title, 60) || w.tag }));
+        if (!works.length) { $('#work').hidden = true; return; }
         let featured = works[0];
         let filter = 'all';
         let cards = [];
+        let session = 0;          // bumps on every new playback, so late events from an old player are ignored
+        let stopListening = null; // removes the YouTube message listener of the current player
 
         const visibleWorks = () => works.filter((w) => filter === 'all' || w.tag === filter);
+        const label = (w) => `${w.title} (${w.tag})`;
 
-        /* Featured player: a poster first; the YouTube player only loads when someone presses play. */
-        const renderPoster = (work) => {
-          const btn = el('button', 'poster');
-          btn.type = 'button';
-          btn.setAttribute('aria-label', `Play ${work.tag} video for ${work.client}`);
+        const clearPlayer = (...nodes) => {
+          stopListening?.();
+          stopListening = null;
+          player.replaceChildren(...nodes);
+        };
+
+        const posterImage = (work, className = '') => {
+          const src = posterOf(work, 'maxresdefault');
+          if (!src) return null;
           const img = document.createElement('img');
           img.alt = '';
           img.decoding = 'async';
-          img.addEventListener('error', () => { if (!img.dataset.fallback) { img.dataset.fallback = '1'; img.src = thumb(work.id); } });
-          img.src = thumb(work.id, 'maxresdefault');
-          const play = el('span', 'play-btn');
-          play.appendChild(icon('play', { fill: true }));
-          btn.append(img, play);
-          btn.addEventListener('click', () => renderEmbed(work));
-          player.replaceChildren(btn);
+          if (className) img.className = className;
+          img.addEventListener('error', () => {
+            const fallback = posterOf(work, 'hqdefault');
+            if (!img.dataset.retry && fallback && fallback !== img.src) { img.dataset.retry = '1'; img.src = fallback; } else img.remove();
+          });
+          img.src = src;
+          return img;
         };
 
-        const renderEmbed = (work) => {
-          const loader = el('div', 'loader');
-          loader.appendChild(el('span', 'loading loading-spinner loading-lg'));
+        /* A poster first; nothing loads from YouTube, Vimeo or Drive until someone presses play. */
+        const renderPoster = (work) => {
+          const btn = el('button', 'poster');
+          btn.type = 'button';
+          btn.setAttribute('aria-label', `Play ${label(work)}`);
+          const img = posterImage(work);
+          if (img) btn.appendChild(img); else btn.appendChild(el('span', 'poster-blank', work.title));
+          const play = el('span', 'play-btn');
+          play.appendChild(icon('play', { fill: true }));
+          btn.appendChild(play);
+          btn.addEventListener('click', () => playWork(work));
+          clearPlayer(btn);
+        };
+
+        /* Shown only when no source can play here. */
+        const renderUnavailable = (work, reason) => {
+          const box = el('div', 'player-msg');
+          const bg = posterImage(work, 'msg-bg');
+          if (bg) box.appendChild(bg);
+          const inner = el('div', 'msg-inner');
+          inner.append(el('p', 'msg-title', 'This video can’t play here'));
+          inner.append(el('p', 'msg-text', reason === 'file'
+            ? 'Preview mode: YouTube doesn’t play videos on a page opened straight from your computer. It will play once the website is online, or add an MP4 file for this video.'
+            : 'YouTube won’t play this video inside other websites right now. You can still watch it on YouTube.'));
+          const yt = sourcesOf(work).find((x) => x.type === 'youtube');
+          if (yt) {
+            const a = el('a', 'btn btn-primary', 'Watch on YouTube ↗');
+            a.href = watchUrl(yt.id);
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            inner.appendChild(a);
+          }
+          box.appendChild(inner);
+          clearPlayer(box);
+        };
+
+        const loader = () => {
+          const l = el('div', 'loader');
+          l.appendChild(el('span', 'loading loading-spinner loading-lg'));
+          return l;
+        };
+
+        const frame = (src, title) => {
           const iframe = document.createElement('iframe');
-          iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(work.id)}?rel=0&autoplay=1&playsinline=1`;
-          iframe.title = `${work.tag} video for ${work.client}`;
+          iframe.src = src;
+          iframe.title = title;
           iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen';
           iframe.allowFullscreen = true;
           iframe.referrerPolicy = 'strict-origin-when-cross-origin';
           iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation allow-popups');
-          iframe.addEventListener('load', () => loader.remove(), { once: true });
-          player.replaceChildren(loader, iframe);
+          return iframe;
+        };
+
+        /** Try the sources of a video in order, moving on whenever one fails. */
+        const playWork = (work, index = 0, reason = '') => {
+          const id = ++session;
+          const sources = sourcesOf(work);
+          const source = sources[index];
+          const next = (why = reason) => { if (id === session) playWork(work, index + 1, why); };
+          if (!source) { renderUnavailable(work, reason); return; }
+          const wait = loader();
+
+          if (source.type === 'file') {
+            const video = document.createElement('video');
+            video.controls = true;
+            video.autoplay = true;
+            video.playsInline = true;
+            video.preload = 'metadata';
+            video.setAttribute('aria-label', label(work));
+            const poster = safeMediaUrl(work.poster);
+            if (poster) video.poster = poster;
+            video.addEventListener('loadeddata', () => wait.remove(), { once: true });
+            video.addEventListener('error', () => next(), { once: true });
+            video.src = source.src;
+            clearPlayer(wait, video);
+            video.play?.().catch(() => { /* autoplay may be blocked; the controls remain */ });
+            return;
+          }
+
+          if (source.type === 'drive') {
+            const iframe = frame(`https://drive.google.com/file/d/${encodeURIComponent(source.id)}/preview`, label(work));
+            iframe.addEventListener('load', () => wait.remove(), { once: true });
+            clearPlayer(wait, iframe);
+            return;
+          }
+
+          if (source.type === 'vimeo') {
+            const hash = source.hash ? `&h=${encodeURIComponent(source.hash)}` : '';
+            const iframe = frame(`https://player.vimeo.com/video/${encodeURIComponent(source.id)}?autoplay=1&dnt=1${hash}`, label(work));
+            iframe.addEventListener('load', () => wait.remove(), { once: true });
+            clearPlayer(wait, iframe);
+            return;
+          }
+
+          // YouTube refuses to play on a page opened as a local file (error 153), so skip straight past it.
+          if (OPENED_AS_FILE) { next('file'); return; }
+
+          const origin = encodeURIComponent(location.origin);
+          const iframe = frame(`https://www.youtube-nocookie.com/embed/${encodeURIComponent(source.id)}?rel=0&autoplay=1&playsinline=1&enablejsapi=1&origin=${origin}`, label(work));
+          // Listen for the player's own error report (private, removed, embedding turned off, or error 153).
+          const onMessage = (event) => {
+            if (event.source !== iframe.contentWindow || !/youtube(-nocookie)?\.com$/.test(new URL(event.origin).hostname)) return;
+            let data = event.data;
+            if (typeof data === 'string') { try { data = JSON.parse(data); } catch { return; } }
+            if (data && data.event === 'onError') next('blocked');
+          };
+          window.addEventListener('message', onMessage);
+          const pings = [];
+          iframe.addEventListener('load', () => {
+            wait.remove();
+            // Ask the player to report its events back to this page.
+            const hello = () => iframe.contentWindow?.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), '*');
+            hello();
+            pings.push(setTimeout(hello, 600), setTimeout(hello, 1800));
+          }, { once: true });
+          clearPlayer(wait, iframe);
+          stopListening = () => { window.removeEventListener('message', onMessage); pings.forEach(clearTimeout); };
         };
 
         const renderInfo = (work) => {
           const list = visibleWorks();
           const index = list.indexOf(work);
           $('#feature-tag').textContent = work.tag;
-          $('#player-label').textContent = `${work.tag} / ${work.client}`;
-          $('#feature-title').textContent = work.client;
+          $('#player-label').textContent = `${work.tag} / ${work.title}`;
+          $('#feature-title').textContent = work.title;
           $('#feature-desc').textContent = FORMATS[work.tag];
-          $('#feature-yt').href = watchUrl(work.id);
+          const yt = sourcesOf(work).find((x) => x.type === 'youtube');
+          $('#feature-yt').hidden = !yt;
+          if (yt) $('#feature-yt').href = watchUrl(yt.id);
           $('#feature-count').textContent = index >= 0 ? `${index + 1} of ${list.length}` : '';
           const single = list.length < 2;
           $('#feature-prev').disabled = single;
@@ -1788,7 +1977,7 @@
 
         const setFeatured = (work, { autoplay = false, scroll = false } = {}) => {
           featured = work;
-          const swap = () => { autoplay ? renderEmbed(work) : renderPoster(work); renderInfo(work); markCurrent(); };
+          const swap = () => { autoplay ? playWork(work) : renderPoster(work); renderInfo(work); markCurrent(); };
           const out = motion.animate(info, [{ opacity: 1 }, { opacity: 0, transform: 'translateX(-10px)' }], { duration: 160, easing: 'ease-in' });
           const playerOut = motion.animate(player, [{ opacity: 1 }, { opacity: 0.2 }], { duration: 160, easing: 'ease-in' });
           const finish = () => {
@@ -1818,21 +2007,22 @@
         const buildCard = (work) => {
           const card = el('button', 'work-card');
           card.type = 'button';
-          card.setAttribute('aria-label', `Play ${work.tag} video for ${work.client}`);
+          card.setAttribute('aria-label', `Play ${label(work)}`);
           const media = el('span', 'work-thumb');
+          const thumbSrc = posterOf(work, 'hqdefault');
           const img = document.createElement('img');
           img.className = 'loading-img';
           img.alt = '';
           img.loading = 'lazy';
           img.decoding = 'async';
           img.addEventListener('load', () => img.classList.remove('loading-img'), { once: true });
-          img.addEventListener('error', () => { img.remove(); media.prepend(el('span', 'fallback', `${work.tag}: ${work.client}`)); }, { once: true });
-          img.src = thumb(work.id);
+          img.addEventListener('error', () => { img.remove(); media.prepend(el('span', 'fallback', work.title)); }, { once: true });
+          if (thumbSrc) img.src = thumbSrc; else img.dispatchEvent(new Event('error'));
           const mini = el('span', 'mini-play');
           mini.appendChild(icon('play', { fill: true }));
           media.append(img, mini, el('span', 'now', 'Now showing'));
           const meta = el('span', 'work-meta');
-          meta.append(el('span', 'tag', work.tag), el('span', 'client', work.client));
+          meta.append(el('span', 'tag', work.tag), el('span', 'client', work.title));
           card.append(media, meta);
           card.addEventListener('click', () => setFeatured(work, { autoplay: true, scroll: true }));
           return card;
