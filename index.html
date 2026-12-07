@@ -411,7 +411,18 @@
     .film-track li::after { content: '✦'; font-style: normal; font-size: .8em; color: var(--brass); text-shadow: 0 0 12px var(--gold-glow); }
     .film-track li:nth-child(3n + 2) { color: var(--gold-hi); }
     .motion .film-track { animation: marquee 50s linear infinite; }
-    .filmstrip:hover .film-track { animation-play-state: paused; }
+    .film-wrap.paused .film-track { animation-play-state: paused; }
+    .film-toggle {
+      position: absolute; right: 1rem; top: 50%; z-index: 3; width: 2.4rem; height: 2.4rem; margin-top: -1.2rem; border-radius: 50%;
+      display: grid; place-items: center; color: #1A0F07; background: var(--gold-btn); border: 1px solid #8C5E36;
+      box-shadow: 0 0 0 4px rgba(27, 29, 34, .9), 0 8px 22px -8px var(--gold-glow); transform: rotate(1.6deg);
+      transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-med);
+    }
+    .film-toggle:hover { box-shadow: 0 0 0 4px rgba(27, 29, 34, .9), 0 10px 28px -6px var(--gold-glow); }
+    .film-toggle:active { transform: rotate(1.6deg) scale(.94); }
+    .film-toggle svg { width: .9rem; height: .9rem; }
+    @media (min-width: 640px) { .film-toggle { right: 2rem; } }
+    html:not(.motion) .film-toggle { display: none; }
     @keyframes marquee { to { transform: translateX(-50%); } }
     html:not(.motion) .filmstrip { overflow-x: auto; }
 
@@ -874,9 +885,12 @@
 
     <!-- What we make, on a strip of film -->
     <div class="film-wrap">
-      <div class="filmstrip" aria-label="What we make">
+      <div class="filmstrip" id="filmstrip" aria-label="What we make">
         <div class="film-track" id="film-track"></div>
       </div>
+      <button type="button" class="film-toggle" id="film-toggle" aria-pressed="false" aria-label="Pause the moving strip">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path id="film-toggle-icon" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /></svg>
+      </button>
     </div>
 
     <!-- ================= About ================= -->
@@ -1682,6 +1696,19 @@
         const copy = list();
         copy.setAttribute('aria-hidden', 'true');   // the duplicate only exists to loop seamlessly
         track.append(list(), copy);
+
+        // The strip keeps moving; this button lets anyone stop and restart it.
+        const strip = $('.film-wrap');
+        const toggle = $('#film-toggle');
+        const iconPath = $('#film-toggle-icon');
+        const PAUSE_ICON = 'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z';
+        const PLAY_ICON = 'M8 5l11 7-11 7z';
+        toggle.addEventListener('click', () => {
+          const paused = strip.classList.toggle('paused');
+          toggle.setAttribute('aria-pressed', String(paused));
+          toggle.setAttribute('aria-label', paused ? 'Play the moving strip' : 'Pause the moving strip');
+          iconPath.setAttribute('d', paused ? PLAY_ICON : PAUSE_ICON);
+        });
       })();
 
       /* ==================================================================
